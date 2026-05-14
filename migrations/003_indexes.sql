@@ -1,6 +1,6 @@
-CREATE INDEX IF NOT EXISTS idx_models_name          ON models(name);
-CREATE INDEX IF NOT EXISTS idx_fields_model          ON fields(model_id);
-CREATE INDEX IF NOT EXISTS idx_relationships_model   ON relationships(model_id);
-CREATE INDEX IF NOT EXISTS idx_relationships_target  ON relationships(target);
-CREATE INDEX IF NOT EXISTS idx_app_models_app        ON app_models(app_id);
-CREATE INDEX IF NOT EXISTS idx_app_models_model      ON app_models(model_id);
+CREATE INDEX IF NOT EXISTS idx_entities_name           ON entities(name);
+CREATE INDEX IF NOT EXISTS idx_fields_entity            ON fields(entity_id);
+CREATE INDEX IF NOT EXISTS idx_relationships_entity     ON relationships(entity_id);
+CREATE INDEX IF NOT EXISTS idx_relationships_target     ON relationships(target);
+CREATE INDEX IF NOT EXISTS idx_app_entities_app         ON app_entities(app_id);
+CREATE INDEX IF NOT EXISTS idx_app_entities_entity      ON app_entities(entity_id);

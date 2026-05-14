@@ -1,38 +1,66 @@
 # che-data
 
-Reusable CLI — `cda` — for managing **YAML-defined data models** and the SQLite
-registry derived from them. Bring your own data repo with a `data/models/` and
-`data/apps/` folder; `cda` does the rest.
+Reusable CLI — `cda` — for **asset-aware content platforms**.
 
-> Format → registry → exports. One tool, no per-project boilerplate.
+> **Metadata in DB, assets on the filesystem.** Game engines, CMSes, asset
+> pipelines and 3D editors all converge on this split. `che-data` gives you a
+> tiny, reusable toolchain that does it without a bespoke per-project setup.
 
-## What it does
+The CLI manages two kinds of content:
 
-Given a directory laid out as:
+- **Declarative content** (entities, apps, scenes) — `*.yaml` under `content/`
+- **Binary assets** (meshes, textures, audio, shaders) — files under `assets/`,
+  registered by stable **ID** and referenced by ID (never by raw path)
+
+…and indexes both into a single queryable **SQLite registry**.
+
+## Architecture
 
 ```
-<your-data-repo>/
-├── data/
-│   ├── models/             # one YAML per model (User.yaml, Project.yaml, ...)
-│   ├── apps/               # one YAML per consuming app
-│   └── generated/          # (gitignored) SQLite + exports written here
+content/             *.yaml — entities, apps, scenes (Git-friendly)
+assets/              binaries: .glb, .png, .wav, .glsl, ...
+   └── tree.glb
+       tree.glb.asset.yaml   # sidecar: id, type, tags, dependencies
+data/generated/
+   └── registry.sqlite       # the index — built by `cda build`
+   └── registry.xml          # `cda export xml`
+backups/                     # `cda backup`
 ```
 
-`cda` will:
+The SQLite registry holds **metadata only** — IDs, hashes, types, tags,
+relationships. Binary bytes either stay on disk (`backend=file`, default) or
+get inlined as BLOB for single-file distribution (`--embedded`). A future
+`remote` backend will point at CDN URLs.
 
-- **build** the data into a queryable SQLite **registry**
-- **list / show** models and apps
-- **export** the registry as XML or round-trip back to YAML
-- **generate** per-app code artifacts (TypeScript types today; more later)
-- **backup / reset** the generated DB
+```
+asset  =  { id, type, mime, hash, size }
+storage =  { asset_id, backend, location | blob }
+```
 
-The YAML format for `data/models/` and `data/apps/` is documented in
-[docs/model-spec.md](docs/model-spec.md). [chevp/chevp-data](https://github.com/chevp/chevp-data)
-is the reference data repo using this tool.
+Consumers reference an asset by its stable ID; `cda resolve <id>` returns the
+location, `cda fetch <id>` returns the bytes — backend-agnostic.
+
+## Why ID-based references?
+
+Don't do this in scenes / content YAML:
+
+```yaml
+texture: assets/textures/tree.png   # hard path — breaks on rename / CDN move
+```
+
+Do this:
+
+```yaml
+texture: tex_tree_01                # stable ID resolved via the registry
+```
+
+The mapping `tex_tree_01 → assets/textures/tree.png` lives in the registry.
+That lets you move files, swap to a CDN, or build packaged exports without
+touching content.
 
 ## Install
 
-Requires Node.js 20+. Works the same on macOS, Linux, and Windows.
+Requires Node.js 20+. Works on macOS, Linux, and Windows.
 
 ```sh
 npm install -g github:chevp/che-data
@@ -57,27 +85,57 @@ npm link            # makes `cda` available on PATH
 
 ## Usage
 
-Run `cda` from the root of any directory containing `data/models/` and
-`data/apps/`. It writes outputs into `data/generated/` of that directory.
+`cda` operates on **current working directory**, like git. A consuming repo
+just needs a `content/` and/or `assets/` folder. See
+[chevp/chevp-data](https://github.com/chevp/chevp-data) for a reference data
+repo.
 
 ```sh
-cda help                                    # full command list
-cda build                                   # YAML  -> data/generated/registry.sqlite
-cda list models                             # tabular overview
-cda show model User                         # fields + relationships
-cda show model User@1                       # pin to a version
-cda export xml                              # -> data/generated/registry.xml
-cda export xml --out path/to/registry.xml   # custom output path
-cda backup                                  # snapshot into backups/
-cda reset                                   # wipe data/generated/registry.sqlite
-cda generate types                          # per-app TS types (stub today)
-cda validate                                # YAML against the spec (stub today)
+cda help                                # full command list
+
+# content (entities + apps)
+cda build                               # content/*.yaml -> registry.sqlite
+cda build --with-assets                 # also import binaries from assets/
+cda list entities                       # tabular overview
+cda show entity User                    # fields + relationships
+
+# assets
+cda import                              # scan assets/, hash, register, sidecars
+cda import --embedded                   # also inline bytes as BLOB
+cda list assets --type texture          # filter by type
+cda show asset tex_tree_01              # full metadata
+cda resolve tex_tree_01                 # -> assets/textures/tree.png
+cda fetch tex_tree_01 --out /tmp/x.png  # write bytes regardless of backend
+
+# export
+cda export xml                          # -> data/generated/registry.xml
+cda export xml --out shared.xml         # custom path
+
+# misc
+cda backup                              # snapshot registry.sqlite
+cda reset                               # wipe data/generated/registry.sqlite
+cda generate types                      # per-app TS types (stub)
+cda validate                            # YAML against the spec (stub)
 ```
 
-`cda` operates on **current working directory**, like git. The migrations and
-schema live with the tool; data repos contain only YAML.
+## Sidecar format
 
-## What this is
+Every binary under `assets/` can have a sidecar `<file>.asset.yaml`:
+
+```yaml
+id: tex_tree_01           # required; stable, references survive moves
+type: texture             # optional; defaults to detected from extension
+tags: [foliage, outdoor]
+dependencies:
+  - tex_tree_normal_01    # short form (kind=reference)
+  - id: lod_tree_low      # long form with explicit kind
+    kind: preview
+```
+
+If a sidecar is missing, `cda import` creates one with an auto-generated ID.
+You can rename or curate the ID later; the registry rebuilds idempotently.
+
+## Layout
 
 ```
 che-data/
@@ -90,29 +148,16 @@ che-data/
 │   │   ├── identity.ts
 │   │   └── commands/      # one file per subcommand
 │   ├── db/                # Drizzle schema + connection + migrations runner
-│   ├── loader/            # YAML -> registry rows
-│   └── exporter/          # registry rows -> XML
+│   ├── loader/            # YAML loader + asset importer
+│   └── exporter/          # registry -> XML
 ├── migrations/            # registry schema (applied on `cda build`)
 ├── docs/
 │   ├── architecture.md
-│   ├── model-spec.md      # the YAML contract
+│   ├── model-spec.md      # the YAML contract (entities, apps, asset sidecars)
 │   ├── setup.md
 │   └── sync-strategy.md
 └── tests/
 ```
-
-The CLI follows the same dispatcher pattern as
-[chevp/chi](https://github.com/chevp/chi): hand-rolled argv routing, one file
-per subcommand, zero dependency on commander or yargs.
-
-## Why a separate tool?
-
-Many projects need the same shape of data-model management (YAML source →
-registry → per-app artifacts). Keeping the tool in a dedicated repo means:
-
-- one code path to maintain, no per-data-repo Node toolchain
-- data repos stay small and dependency-free
-- the tool versions independently of any one data repo
 
 ## License
 

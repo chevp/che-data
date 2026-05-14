@@ -1,4 +1,4 @@
--- Apps consuming the registry, and which model versions they bind to.
+-- Apps consuming the registry, and which entity versions they bind to.
 
 CREATE TABLE IF NOT EXISTS apps (
   id          TEXT PRIMARY KEY,           -- app name slug
@@ -7,9 +7,9 @@ CREATE TABLE IF NOT EXISTS apps (
   created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE IF NOT EXISTS app_models (
-  app_id   TEXT NOT NULL REFERENCES apps(id)   ON DELETE CASCADE,
-  model_id TEXT NOT NULL REFERENCES models(id) ON DELETE RESTRICT,
-  access   TEXT NOT NULL DEFAULT 'read-only', -- read-only | read-write
-  PRIMARY KEY (app_id, model_id)
+CREATE TABLE IF NOT EXISTS app_entities (
+  app_id    TEXT NOT NULL REFERENCES apps(id)     ON DELETE CASCADE,
+  entity_id TEXT NOT NULL REFERENCES entities(id) ON DELETE RESTRICT,
+  access    TEXT NOT NULL DEFAULT 'read-only',    -- read-only | read-write
+  PRIMARY KEY (app_id, entity_id)
 );

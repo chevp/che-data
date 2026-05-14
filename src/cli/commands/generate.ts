@@ -4,7 +4,7 @@
 
 import { BIN_NAME } from "../identity.ts";
 import { getDb } from "../../db/connection.ts";
-import { listApps, listModelsConsumedBy } from "../../db/queries.ts";
+import { listApps, listEntitiesConsumedBy } from "../../db/queries.ts";
 
 export async function run(argv: string[]): Promise<number> {
   const [target] = argv;
@@ -26,9 +26,9 @@ export async function run(argv: string[]): Promise<number> {
 function generateTypes(): number {
   const db = getDb();
   for (const app of listApps(db)) {
-    const consumed = listModelsConsumedBy(db, app.id);
-    // TODO: render TS types for each consumed model into data/generated/types/<app>/
-    process.stdout.write(`generate types: ${app.name} -> ${consumed.length} model(s)\n`);
+    const consumed = listEntitiesConsumedBy(db, app.id);
+    // TODO: render TS types for each consumed entity into data/generated/types/<app>/
+    process.stdout.write(`generate types: ${app.name} -> ${consumed.length} entity/ies\n`);
   }
   return 0;
 }

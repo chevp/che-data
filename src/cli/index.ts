@@ -8,6 +8,10 @@ import * as listCmd from "./commands/list.ts";
 import * as showCmd from "./commands/show.ts";
 import * as backupCmd from "./commands/backup.ts";
 import * as resetCmd from "./commands/reset.ts";
+import * as importCmd from "./commands/import.ts";
+import * as resolveCmd from "./commands/resolve.ts";
+import * as assetsCmd from "./commands/assets.ts";
+import * as fetchCmd from "./commands/fetch.ts";
 
 type CommandRunner = (argv: string[]) => Promise<number>;
 
@@ -20,6 +24,11 @@ const COMMANDS: Record<string, CommandRunner> = {
   show:     showCmd.run,
   backup:   backupCmd.run,
   reset:    resetCmd.run,
+
+  import:   importCmd.run,
+  assets:   assetsCmd.run,
+  resolve:  resolveCmd.run,
+  fetch:    fetchCmd.run,
 
   help:     helpCmd.run,
   "-h":     helpCmd.run,

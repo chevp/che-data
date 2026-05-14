@@ -1,18 +1,22 @@
-// data/models/*.yaml + data/apps/*.yaml  -->  registry rows
+// content/entities/*.yaml + content/apps/*.yaml  -->  registry rows
 //
 // Pure load step: assumes the registry tables exist (migrations have run) and
 // are empty. Idempotency is the caller's responsibility (e.g. `cda build`
 // resets the DB first).
+//
+// App `consumes:` entries can reference both entities and assets via stable
+// IDs. For assets, register them with `cda import` first; this loader does
+// not touch the assets table.
 
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parse } from "yaml";
 import type { BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
-import { appModels, apps, fields, models, relationships } from "../db/models.ts";
+import { appEntities, apps, entities, fields, relationships } from "../db/models.ts";
 
 interface FieldYaml {
-  type: string;
-  target?: string;
+  type: string;             // string | int | bool | text | timestamp | enum | ref | asset
+  target?: string;          // entity name for type=ref; asset type ("texture", ...) for type=asset
   values?: string[];
   nullable?: boolean;
   primaryKey?: boolean;
@@ -27,7 +31,7 @@ interface RelationshipYaml {
   via?: string;
 }
 
-interface ModelYaml {
+interface EntityYaml {
   name: string;
   version: number;
   description?: string;
@@ -38,14 +42,14 @@ interface ModelYaml {
 interface AppYaml {
   name: string;
   description?: string;
-  consumes: Array<{ model: string; version: number; access?: string }>;
+  consumes: Array<{ entity: string; version: number; access?: string }>;
 }
 
-const MODELS_DIR = resolve("data/models");
-const APPS_DIR = resolve("data/apps");
+const ENTITIES_DIR = resolve("content/entities");
+const APPS_DIR     = resolve("content/apps");
 
 export interface LoadStats {
-  models: number;
+  entities: number;
   fields: number;
   relationships: number;
   apps: number;
@@ -53,24 +57,24 @@ export interface LoadStats {
 }
 
 export function loadAll(db: BetterSQLite3Database): LoadStats {
-  const stats: LoadStats = { models: 0, fields: 0, relationships: 0, apps: 0, bindings: 0 };
+  const stats: LoadStats = { entities: 0, fields: 0, relationships: 0, apps: 0, bindings: 0 };
 
-  for (const file of yamlFilesIn(MODELS_DIR)) {
-    const m = parse(readFileSync(`${MODELS_DIR}/${file}`, "utf8")) as ModelYaml;
-    const id = `${m.name}@${m.version}`;
+  for (const file of yamlFilesIn(ENTITIES_DIR)) {
+    const e = parse(readFileSync(`${ENTITIES_DIR}/${file}`, "utf8")) as EntityYaml;
+    const id = `${e.name}@${e.version}`;
 
-    db.insert(models).values({
+    db.insert(entities).values({
       id,
-      name: m.name,
-      version: m.version,
-      description: m.description ?? null,
+      name: e.name,
+      version: e.version,
+      description: e.description ?? null,
     }).run();
-    stats.models++;
+    stats.entities++;
 
-    for (const [fname, f] of Object.entries(m.fields ?? {})) {
+    for (const [fname, f] of Object.entries(e.fields ?? {})) {
       db.insert(fields).values({
         id: `${id}.${fname}`,
-        modelId: id,
+        entityId: id,
         name: fname,
         type: f.type,
         target: f.target ?? null,
@@ -83,10 +87,10 @@ export function loadAll(db: BetterSQLite3Database): LoadStats {
       stats.fields++;
     }
 
-    for (const r of m.relationships ?? []) {
+    for (const r of e.relationships ?? []) {
       db.insert(relationships).values({
         id: `${id}.${r.name}`,
-        modelId: id,
+        entityId: id,
         name: r.name,
         kind: r.kind,
         target: r.target,
@@ -107,9 +111,9 @@ export function loadAll(db: BetterSQLite3Database): LoadStats {
     stats.apps++;
 
     for (const c of a.consumes ?? []) {
-      db.insert(appModels).values({
+      db.insert(appEntities).values({
         appId: a.name,
-        modelId: `${c.model}@${c.version}`,
+        entityId: `${c.entity}@${c.version}`,
         access: c.access ?? "read-only",
       }).run();
       stats.bindings++;

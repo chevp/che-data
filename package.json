@@ -1,7 +1,7 @@
 {
   "name": "che-data",
-  "version": "0.1.0",
-  "description": "Reusable CLI (`cda`) for managing YAML-defined data models and their SQLite registry. Build, list, show, export (xml/yaml) and code-generate from data/models/ + data/apps/.",
+  "version": "0.2.0",
+  "description": "Reusable CLI (`cda`) for asset-aware content platforms: YAML entities + binary assets on FS, indexed by a SQLite registry. Logical asset IDs separated from storage backend (file | embedded | remote).",
   "type": "module",
   "engines": {
     "node": ">=20"
@@ -50,6 +50,9 @@
   "keywords": [
     "cli",
     "data-models",
+    "content-platform",
+    "asset-pipeline",
+    "asset-registry",
     "sqlite",
     "registry",
     "yaml",
