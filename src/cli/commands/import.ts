@@ -5,7 +5,7 @@
 // and registers the asset + its tags + dependencies into the registry.
 //
 // Storage modes:
-//   --embedded   bytes stored as BLOB inside data/generated/registry.sqlite
+//   --embedded   bytes stored as BLOB inside generated/registry.sqlite
 //                (single-file distribution; ignores `assets/` paths at runtime)
 //   default      backend=file, location=relative path on disk (Git-friendly)
 

@@ -11,7 +11,7 @@ Usage: ${n} <command> [args]
 Content commands:
   build [--with-assets] [--embedded]
                          build the registry from content/entities/ + content/apps/
-                         (rewrites data/generated/registry.sqlite). --with-assets
+                         (rewrites generated/registry.sqlite). --with-assets
                          also runs an asset import in the same pass.
   list <entities|apps|assets> [--type <type>]
                          tabular listing
@@ -42,15 +42,15 @@ Export / codegen:
 
 Utilities:
   validate               check YAML against the model spec (stub)
-  backup                 snapshot data/generated/registry.sqlite into backups/
-  reset                  wipe data/generated/registry.sqlite
+  backup                 snapshot generated/registry.sqlite into backups/
+  reset                  wipe generated/registry.sqlite
   help                   show this message
 
 Folder convention (in any data repo cda operates on):
   content/entities/      *.yaml entity definitions (data models)
   content/apps/          *.yaml app registrations
   assets/                binaries: meshes, textures, audio, shaders
-  data/generated/        SQLite registry + xml/yaml exports (gitignored)
+  generated/        SQLite registry + xml/yaml exports (gitignored)
 
 See https://github.com/chevp/che-data/blob/main/docs/architecture.md
 `;

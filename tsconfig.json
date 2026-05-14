@@ -18,5 +18,5 @@
     "types": ["node"]
   },
   "include": ["src/**/*.ts", "scripts/**/*.ts", "tests/**/*.ts"],
-  "exclude": ["node_modules", "dist", "data/generated"]
+  "exclude": ["node_modules", "dist", "generated", "cache", "exports"]
 }

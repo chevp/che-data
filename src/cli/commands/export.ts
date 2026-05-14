@@ -1,7 +1,7 @@
 // cda export <format> [--out <path>]
 //
-// format = xml   -> data/generated/registry.xml          (implemented)
-// format = yaml  -> rewrites data/models/, data/apps/    (not yet implemented)
+// format = xml   -> generated/registry.xml               (implemented)
+// format = yaml  -> rewrites content/entities, content/apps (not yet implemented)
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -9,7 +9,7 @@ import { BIN_NAME } from "../identity.ts";
 import { getDb } from "../../db/connection.ts";
 import { renderRegistryXml } from "../../exporter/xml-exporter.ts";
 
-const DEFAULT_XML_OUT = resolve("data/generated/registry.xml");
+const DEFAULT_XML_OUT = resolve("generated/registry.xml");
 
 export async function run(argv: string[]): Promise<number> {
   const [format, ...rest] = argv;

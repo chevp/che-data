@@ -3,8 +3,10 @@
 .env.*
 !.env.example
 
-# generated data
-data/generated/
+# derived artifacts produced by cda
+generated/
+cache/
+exports/
 
 # local backups
 backups/*

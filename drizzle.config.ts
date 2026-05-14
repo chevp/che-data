@@ -5,6 +5,6 @@ export default defineConfig({
   out: "./migrations",
   dialect: "sqlite",
   dbCredentials: {
-    url: "data/generated/app.sqlite",
+    url: "generated/registry.sqlite",
   },
 });

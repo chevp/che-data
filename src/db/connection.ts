@@ -3,7 +3,7 @@ import { drizzle } from "drizzle-orm/better-sqlite3";
 import { existsSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
-const DB_PATH = resolve(process.env.DATABASE_PATH ?? "data/generated/registry.sqlite");
+const DB_PATH = resolve(process.env.DATABASE_PATH ?? "generated/registry.sqlite");
 
 export function getDb() {
   mkdirSync(dirname(DB_PATH), { recursive: true });

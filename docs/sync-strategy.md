@@ -6,7 +6,7 @@ Two halves of the registry, two import paths, one direction of truth.
 
 - **content** — `content/entities/*.yaml` and `content/apps/*.yaml` are
   source of truth. `cda build` reads them and writes a fresh registry at
-  `data/generated/registry.sqlite`. Idempotent; safe to run any time.
+  `generated/registry.sqlite`. Idempotent; safe to run any time.
 - **assets** — files under `assets/` are source of truth, with optional
   `<file>.asset.yaml` sidecars pinning IDs, tags, and dependencies. `cda
   import` walks them, hashes every binary, and writes rows into the
@@ -25,7 +25,7 @@ YAML or sidecar files and re-run `cda build` / `cda import`.
 ## Conflict policy
 
 - `content/` and `assets/` are the only places to edit.
-- `data/generated/` is disposable — never resolve conflicts there; rebuild.
+- `generated/` is disposable — never resolve conflicts there; rebuild.
 - Sidecars (`.asset.yaml`) ARE committed and edited by humans; `cda import`
   only creates them when missing.
 

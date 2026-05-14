@@ -21,7 +21,7 @@ content/             *.yaml — entities, apps, scenes (Git-friendly)
 assets/              binaries: .glb, .png, .wav, .glsl, ...
    └── tree.glb
        tree.glb.asset.yaml   # sidecar: id, type, tags, dependencies
-data/generated/
+generated/
    └── registry.sqlite       # the index — built by `cda build`
    └── registry.xml          # `cda export xml`
 backups/                     # `cda backup`
@@ -108,12 +108,12 @@ cda resolve tex_tree_01                 # -> assets/textures/tree.png
 cda fetch tex_tree_01 --out /tmp/x.png  # write bytes regardless of backend
 
 # export
-cda export xml                          # -> data/generated/registry.xml
+cda export xml                          # -> generated/registry.xml
 cda export xml --out shared.xml         # custom path
 
 # misc
 cda backup                              # snapshot registry.sqlite
-cda reset                               # wipe data/generated/registry.sqlite
+cda reset                               # wipe generated/registry.sqlite
 cda generate types                      # per-app TS types (stub)
 cda validate                            # YAML against the spec (stub)
 ```

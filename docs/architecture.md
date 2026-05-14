@@ -22,15 +22,15 @@ standard solution: **metadata in DB, assets on FS**.
 | `content/scenes/`   | Free-form YAML referencing assets by ID                | yes              |
 | `assets/`           | Binary files (`.glb`, `.png`, `.wav`, `.glsl`, ...)    | yes              |
 | `assets/**/*.asset.yaml` | Sidecars: id, type, tags, dependencies            | yes              |
-| `data/generated/`   | SQLite registry + XML exports                          | no — derived     |
+| `generated/`   | SQLite registry + XML exports                          | no — derived     |
 | `cache/`            | Scratch space for importers                             | no — derived     |
 | `exports/`          | Packaged bundles                                        | no — derived     |
 
-`data/generated/`, `cache/`, and `exports/` should always be gitignored.
+`generated/`, `cache/`, and `exports/` should always be gitignored.
 
 ## The registry
 
-`data/generated/registry.sqlite` is the queryable index over everything.
+`generated/registry.sqlite` is the queryable index over everything.
 
 ### Entity tables (the data-model layer)
 
@@ -92,7 +92,7 @@ diff via the hash if you need to detect actual byte changes.
 
 ```
 content/entities/*.yaml ──┐
-content/apps/*.yaml     ──┤── cda build ──► data/generated/registry.sqlite
+content/apps/*.yaml     ──┤── cda build ──► generated/registry.sqlite
                           │                          │
 assets/**/*              ──┤── cda import ───────────┤
 assets/**/*.asset.yaml  ──┘                          │
@@ -101,4 +101,4 @@ assets/**/*.asset.yaml  ──┘                          │
                                                      └──► cda fetch/resolve  ← consumer access
 ```
 
-`data/generated/` is disposable: delete and rebuild any time.
+`generated/` is disposable: delete and rebuild any time.

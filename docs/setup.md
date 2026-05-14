@@ -52,7 +52,7 @@ cda import                # assets/ -> asset registry rows + sidecars
 cda build --with-assets
 ```
 
-The SQLite registry is written to `data/generated/registry.sqlite`.
+The SQLite registry is written to `generated/registry.sqlite`.
 
 ## Common commands
 
@@ -68,9 +68,9 @@ The SQLite registry is written to `data/generated/registry.sqlite`.
 | `cda show asset <id>`            | metadata + storage + tags + deps              |
 | `cda resolve <asset-id>`         | print on-disk path or URL                     |
 | `cda fetch <asset-id> [--out p]` | read bytes regardless of backend              |
-| `cda export xml`                 | registry -> `data/generated/registry.xml`     |
+| `cda export xml`                 | registry -> `generated/registry.xml`     |
 | `cda backup`                     | snapshot SQLite into `backups/`               |
-| `cda reset`                      | wipe `data/generated/registry.sqlite`         |
+| `cda reset`                      | wipe `generated/registry.sqlite`         |
 | `cda generate types`             | per-app TypeScript types (stub)               |
 | `cda validate`                   | check YAML against the spec (stub)            |
 | `cda help`                       | full command list                             |
@@ -80,7 +80,7 @@ The SQLite registry is written to `data/generated/registry.sqlite`.
 A starter `.gitignore` for a consuming repo:
 
 ```
-data/generated/
+generated/
 cache/
 exports/
 backups/*

@@ -1,6 +1,6 @@
 // cda generate <target>
 //
-// target = types   per-app TypeScript types under data/generated/types/<app>/
+// target = types   per-app TypeScript types under generated/types/<app>/
 
 import { BIN_NAME } from "../identity.ts";
 import { getDb } from "../../db/connection.ts";
@@ -27,7 +27,7 @@ function generateTypes(): number {
   const db = getDb();
   for (const app of listApps(db)) {
     const consumed = listEntitiesConsumedBy(db, app.id);
-    // TODO: render TS types for each consumed entity into data/generated/types/<app>/
+    // TODO: render TS types for each consumed entity into generated/types/<app>/
     process.stdout.write(`generate types: ${app.name} -> ${consumed.length} entity/ies\n`);
   }
   return 0;

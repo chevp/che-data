@@ -1,4 +1,4 @@
-// cda reset — wipe data/generated/registry.sqlite.
+// cda reset — wipe generated/registry.sqlite.
 
 import { DB_PATH, resetDb } from "../../db/connection.ts";
 
