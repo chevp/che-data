@@ -1,0 +1,27 @@
+# env
+.env
+.env.*
+!.env.example
+
+# generated data
+data/generated/
+
+# local backups
+backups/*
+!backups/.gitkeep
+
+# node / typescript
+node_modules/
+dist/
+build/
+.tsbuildinfo
+*.log
+npm-debug.log*
+.npm/
+coverage/
+
+# editors / os
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

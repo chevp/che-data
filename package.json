@@ -1,0 +1,59 @@
+{
+  "name": "che-data",
+  "version": "0.1.0",
+  "description": "Reusable CLI (`cda`) for managing YAML-defined data models and their SQLite registry. Build, list, show, export (xml/yaml) and code-generate from data/models/ + data/apps/.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "cda": "bin/cda"
+  },
+  "files": [
+    "bin",
+    "src",
+    "migrations",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "cda": "node bin/cda",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "migrate:generate": "drizzle-kit generate"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.5.0",
+    "drizzle-orm": "^0.36.0",
+    "tsx": "^4.19.0",
+    "yaml": "^2.6.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.11",
+    "@types/node": "^22.9.0",
+    "drizzle-kit": "^0.28.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chevp/che-data.git"
+  },
+  "homepage": "https://github.com/chevp/che-data#readme",
+  "bugs": {
+    "url": "https://github.com/chevp/che-data/issues"
+  },
+  "license": "MIT",
+  "keywords": [
+    "cli",
+    "data-models",
+    "sqlite",
+    "registry",
+    "yaml",
+    "codegen",
+    "drizzle"
+  ]
+}

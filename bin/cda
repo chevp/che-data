@@ -1,0 +1,15 @@
+#!/usr/bin/env node
+// cda — chevp-data CLI entrypoint
+//
+// Registers tsx so .ts files can be imported directly, then hands off to the
+// hand-rolled dispatcher in src/cli/index.ts. No build step required.
+
+import { register } from "tsx/esm/api";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const entry = pathToFileURL(join(here, "..", "src", "cli", "index.ts")).href;
+
+register();
+await import(entry);
